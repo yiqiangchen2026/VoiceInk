@@ -12,9 +12,12 @@ struct TranscribeCppModelArtifact: Sendable {
     let maximumChunkSeconds: Int
     let boundarySearchSeconds: Int
     let boundaryEnergyWindowSamples: Int
+    /// Full download URL when the file is not fetched from Hugging Face
+    /// (for example a byte-identical ModelScope mirror reachable from mainland China).
+    var downloadURLOverride: URL? = nil
 
     var downloadURL: URL {
-        URL(
+        downloadURLOverride ?? URL(
             string: "https://huggingface.co/\(repository)/resolve/\(repositoryRevision)/\(fileName)"
         )!
     }
@@ -94,9 +97,31 @@ enum TranscribeCppModelCatalog {
         boundaryEnergyWindowSamples: 1_600
     )
 
+    /// Qwen3-ASR 1.7B, converted by handy-computer (same publisher as the
+    /// SenseVoice GGUF above). Downloaded from a ModelScope mirror whose file is
+    /// byte-identical to handy-computer/Qwen3-ASR-1.7B-gguf; the SHA-256 below
+    /// is the Hugging Face LFS digest, so any mismatch is rejected.
+    static let qwen3ASR17B = TranscribeCppModelArtifact(
+        modelName: "qwen3-asr-1.7b",
+        fileName: "Qwen3-ASR-1.7B-Q5_K_M.gguf",
+        repository: "handy-computer/Qwen3-ASR-1.7B-gguf",
+        repositoryRevision: "main",
+        expectedFileSize: 1_517_290_464,
+        expectedSHA256: "034c557fe92ff8fcd9a9c041cbdaad347be0a86a58d3a348f63cf3f0180879d0",
+        architectureHint: "qwen3_asr",
+        enablesInverseTextNormalization: false,
+        maximumChunkSeconds: 30,
+        boundarySearchSeconds: 3,
+        boundaryEnergyWindowSamples: 1_600,
+        downloadURLOverride: URL(
+            string: "https://www.modelscope.cn/models/voconly/Qwen3-ASR-1.7B-gguf/resolve/master/Qwen3-ASR-1.7B-Q5_K_M.gguf"
+        )!
+    )
+
     private static let artifactsByModelName = [
         cohereTranscribe.modelName: cohereTranscribe,
         senseVoiceSmall.modelName: senseVoiceSmall,
+        qwen3ASR17B.modelName: qwen3ASR17B,
     ]
 
     static func artifact(for modelName: String) -> TranscribeCppModelArtifact? {
