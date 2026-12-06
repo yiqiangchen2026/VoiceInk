@@ -326,6 +326,10 @@ class VoiceInkEngine: NSObject, ObservableObject {
                                 return
                             }
 
+                            // Load the local enhancement model while the user is still
+                            // speaking, instead of after transcription finishes.
+                            self.prewarmEnhancementModelIfNeeded()
+
                             let modelResolution = ModeRuntimeResolver.transcriptionModelResolution(
                                 transcriptionModelManager: self.transcriptionModelManager
                             )
@@ -561,6 +565,16 @@ class VoiceInkEngine: NSObject, ObservableObject {
     }
 
     // MARK: - Recording Context
+
+    private func prewarmEnhancementModelIfNeeded() {
+        guard let enhancementService, let aiService = enhancementService.getAIService() else { return }
+        let configuration = ModeRuntimeResolver.currentEnhancementConfiguration(
+            enhancementService: enhancementService,
+            aiService: aiService
+        )
+        guard configuration.isEnabled, configuration.provider == .ollama else { return }
+        aiService.prewarmOllama(model: configuration.modelName)
+    }
 
     private func startRecordingContextCapture(language: String, clipboardText: String?) {
         clearActiveRecordingContext()

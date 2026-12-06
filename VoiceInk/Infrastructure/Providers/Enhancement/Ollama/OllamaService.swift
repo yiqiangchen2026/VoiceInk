@@ -109,6 +109,25 @@ class OllamaService: ObservableObject {
         }
     }
 
+    /// Loads the model into Ollama's memory without generating anything, so the
+    /// enhancement request after a recording does not pay the cold-load cost.
+    /// Ollama treats a generate request without a prompt as a load-only request.
+    func prewarm(model: String?) {
+        guard let url = baseURLValue?.appendingPathComponent("api/generate") else { return }
+
+        let trimmedModel = model?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let requestModel = (trimmedModel?.isEmpty == false ? trimmedModel : nil) ?? selectedModel
+
+        var request = URLRequest(url: url, timeoutInterval: 60)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try? JSONSerialization.data(withJSONObject: ["model": requestModel])
+
+        Task.detached(priority: .utility) {
+            _ = try? await URLSession.shared.data(for: request)
+        }
+    }
+
     private func mapLLMKitError(_ error: LLMKitError) -> LocalAIError {
         switch error {
         case .invalidURL:

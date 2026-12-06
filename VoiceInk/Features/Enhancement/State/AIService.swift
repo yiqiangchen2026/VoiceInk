@@ -728,6 +728,10 @@ class AIService: ObservableObject {
         )
     }
 
+    func prewarmOllama(model: String?) {
+        ollamaService.prewarm(model: model)
+    }
+
     func enhanceWithVoiceInkRefine(transcript: String, vocabulary: RecordingVocabulary) async throws -> String {
         try await voiceInkRefineService.enhance(transcript: transcript, vocabulary: vocabulary)
     }
