@@ -1,7 +1,7 @@
 # 本仓库的修改说明
 
 本仓库是 [Beingpax/VoiceInk](https://github.com/Beingpax/VoiceInk) 的修改版，基于上游 `v2.27`（提交 `b5d1be9`）。
-上游以 GNU General Public License v3.0 发布（见 [LICENSE](LICENSE)），本修改版沿用同一协议；原作者的版权与提交历史完整保留。
+上游以 GNU General Public License v3.0 发布（见 [LICENSE](LICENSE)），本修改版沿用同一协议，源码公开在本 fork 中；原作者的版权与提交历史完整保留。
 
 按 GPL-3.0 第 5 条，以下列出所做的修改及日期。
 
@@ -16,4 +16,5 @@
 ## 构建与同步上游
 
 - 本地构建：`make local`，产物复制到 `~/Downloads/VoiceInk.app`，再替换 `/Applications/VoiceInk.app`。
-- 同步上游：`git fetch upstream --tags`，把新版本 tag 合并进 `main`，解决冲突后重新构建。
+- 分支：`main` 与上游保持一致，不放修改；本修改版在 `ollama-prewarm` 分支，基于上游正式版 tag。
+- 同步上游：`git fetch upstream --tags`，把新的正式版 tag 合并进 `ollama-prewarm`，解决冲突后重新构建。
